@@ -48,10 +48,11 @@ Example: maximum 5, stun removes 2. At step 3 the fighter has 3 points. On the n
 ## 3. Battle Rules
 
 - Battle status: **in progress**, **victory**, **defeat**.
-- The battle is over when all fighters of one side have 0 health.
+- The battle is over when all fighters of one side have 0 or less health.
 - No draws: only the fighter whose turn it is deals damage, and burn only hurts the fighter it is attached to. If an ability that also hits its user is added, draws will have to come back.
 - Ability check: the fighter's current action points are compared with the ability's cost. The maximum is not used in this check.
-- A fighter with 0 health skips every turn until the end of the battle.
+- A fighter with 0 or less health skips every turn until the end of the battle.
+- Health is not capped at 0 and can go below 0: no extra code is needed, and the check "0 or less" catches both cases.
 - End-of-battle check: it happens after effects and after an ability. If it happened only after an ability, the hero would get an extra turn in an already won battle (the last enemy burned to death).
 - If `effect` is `none`, the values of `turns` and `power` are ignored, and the ability counts as having no effect, whatever those values are.
 - Reapplying effects: a fighter cannot have two effects of the same kind at once. Applying it again fully replaces the current effect with the new values from the ability, so a weak but long burn completely replaces a strong one.
