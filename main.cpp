@@ -29,7 +29,7 @@ int main()
 	std::cout << zombie.name << "'s health: " << zombie.health << '\n';
 	std::cout << zombie.name << "'s armor: " << zombie.armor << "\n\n";
 
-	while (zombie.health > 0)
+	while (zombie.health > 0 && hero.health > 0)	
 	{
 		round++;
 		std::cout << "Round nr. " << round << '\n';
@@ -37,10 +37,21 @@ int main()
 		std::cout << hero.name << " hits " << zombie.name << '\n';
 		zombie.health -= CalculateDamage(handDamage, zombie.armor);
 		std::cout << zombie.name << "'s health now: " << zombie.health << '\n';
-		if (zombie.health <= 0)
+		if (zombie.health > 0)
 		{
-			std::cout << hero.name << " wins!\n";
+			std::cout << zombie.name << " hits " << hero.name << '\n';
+			hero.health -= CalculateDamage(handDamage, hero.armor);
+			std::cout << hero.name << "'s health now: " << hero.health << '\n';
 		}
+	}
+
+	if (zombie.health <= 0)
+	{
+		std::cout << hero.name << " wins!\n";
+	}
+	else if (hero.health <= 0)
+	{
+		std::cout << hero.name << " loses.\n";
 	}
 
 	
