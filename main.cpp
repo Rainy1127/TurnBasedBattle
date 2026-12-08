@@ -1,64 +1,154 @@
 ﻿#include <iostream>
 #include <string>
 
+enum class DamageType {
+	physic,
+	magic
+};
+
 struct Fighter {
 	std::string name{};
 	int health{};
 	int armor{};
+	int magicResistance{};
+	int maxAP{};
+	int currentAP{};
+	int initiative{};
 };
 
-int CalculateDamage(int damage, int armor);
+struct Ability
+{
+	std::string name{};
+	int damage{};
+	DamageType damageType{};
+	int costInActions{};
+};
+
+Fighter g_Hero{};
+Fighter g_Zombie{};
+Ability g_HandStrike{};
+Ability g_FireBall{};
+
+void InitFighters();
+void InitAbilities();
+int CalculateDamage(int damage, DamageType damageType, const Fighter& target);
+void PrintHealth(const Fighter& fighter);
+void PrintArmor(const Fighter& fighter);
+void Attack(Fighter& attacker, Fighter& target, const Ability& ability);
+void Turn(Fighter& fighter, Fighter& target, const Ability& ability);
 
 int main()
 {
-	Fighter hero{};
-	hero.name = "Hero";
-	hero.health = 10;
-	hero.armor = 5;
-	Fighter zombie{};
-	zombie.name = "Zombie";
-	zombie.health = 3;
-	zombie.armor = 0;
+	InitFighters();
+	InitAbilities();
 
-	const int handDamage{ 2 };
 	int round{ 0 };
 
 	std::cout << "Turn Based Battle.\n\n";
-	std::cout << hero.name << "'s health: " << hero.health << '\n';
-	std::cout << hero.name << "'s armor: " << hero.armor << '\n';
-	std::cout << zombie.name << "'s health: " << zombie.health << '\n';
-	std::cout << zombie.name << "'s armor: " << zombie.armor << "\n\n";
+	PrintHealth(g_Hero);
+	PrintArmor(g_Hero);
+	PrintHealth(g_Zombie);
+	PrintArmor(g_Zombie);
+	bool isHerosTurnFirst{ g_Hero.initiative >= g_Zombie.initiative };
 
-	while (zombie.health > 0 && hero.health > 0)	
+	while (g_Zombie.health > 0 && g_Hero.health > 0)	
 	{
 		round++;
 		std::cout << "Round nr. " << round << '\n';
-		std::cout << zombie.name << "'s health: " << zombie.health << '\n';
-		std::cout << hero.name << " hits " << zombie.name << '\n';
-		zombie.health -= CalculateDamage(handDamage, zombie.armor);
-		std::cout << zombie.name << "'s health now: " << zombie.health << '\n';
-		if (zombie.health > 0)
+		PrintHealth(g_Zombie);
+		if (isHerosTurnFirst)
 		{
-			std::cout << zombie.name << " hits " << hero.name << '\n';
-			hero.health -= CalculateDamage(handDamage, hero.armor);
-			std::cout << hero.name << "'s health now: " << hero.health << '\n';
+			Turn(g_Hero, g_Zombie, g_FireBall);
+			Turn(g_Zombie, g_Hero, g_HandStrike);
+		}
+		else 
+		{
+			Turn(g_Zombie, g_Hero, g_HandStrike);
+			Turn(g_Hero, g_Zombie, g_FireBall);
 		}
 	}
 
-	if (zombie.health <= 0)
+	if (g_Zombie.health <= 0)
 	{
-		std::cout << hero.name << " wins!\n";
+		std::cout << g_Hero.name << " wins!\n";
 	}
-	else if (hero.health <= 0)
+	else if (g_Hero.health <= 0)
 	{
-		std::cout << hero.name << " loses.\n";
+		std::cout << g_Hero.name << " loses.\n";
 	}
 
 	
 	return 0;
 }
 
-int CalculateDamage(int damage, int armor) {
+void InitFighters() {
+	// Hero
+	g_Hero.name = "Hero";
+	g_Hero.health = 10;
+	g_Hero.armor = 5;
+	g_Hero.magicResistance = 0;
+	g_Hero.maxAP = 5;
+	g_Hero.initiative = 5;
+
+	// Zombie
+	g_Zombie.name = "Zombie";
+	g_Zombie.health = 3;
+	g_Zombie.armor = 0;
+	g_Zombie.magicResistance = 40;
+	g_Zombie.maxAP = 5;
+	g_Zombie.initiative = 3;
+}
+
+void InitAbilities() {
+	// Hand strike
+	g_HandStrike.name = "Hand Strike";
+	g_HandStrike.damage = 2;
+	g_HandStrike.damageType = DamageType::physic;
+	g_HandStrike.costInActions = 2;
+
+	// Fire ball
+	g_FireBall.name = "Fire Ball";
+	g_FireBall.damage = 5;
+	g_FireBall.damageType = DamageType::magic;
+	g_FireBall.costInActions = 4;
+}
+
+int CalculateDamage(int damage, DamageType damageType, const Fighter& target) {
 	const int percent{ 100 };
-	return damage * (percent - armor) / percent;
+
+	switch (damageType)
+	{
+	case DamageType::physic:
+		return damage * (percent - target.armor) / percent;
+	case DamageType::magic:
+		return damage * (percent - target.magicResistance) / percent;
+	}
+	return 0;
+}
+
+void PrintHealth(const Fighter& fighter) {
+	std::cout << fighter.name << "'s health: " << fighter.health << '\n';
+}
+
+void PrintArmor(const Fighter& fighter) {
+	std::cout << fighter.name << "'s armor: " << fighter.armor << '\n';
+}
+
+void Attack(Fighter& attacker, Fighter& target, const Ability& ability) {
+	std::cout << attacker.name << " hits " << target.name 
+		<< " with " << ability.name << '\n';
+	target.health -= CalculateDamage(ability.damage, ability.damageType, target);
+}
+
+void Turn(Fighter& fighter, Fighter& target, const Ability& ability) {
+	fighter.currentAP = fighter.maxAP;
+	while (fighter.currentAP >= ability.costInActions && target.health > 0 && fighter.health > 0)
+	{
+		Attack(fighter, target, ability);
+		fighter.currentAP -= ability.costInActions;
+	}
+	if (fighter.health > 0)
+	{
+		std::cout << target.name << "'s health now: " << target.health << '\n';
+	}
 }
