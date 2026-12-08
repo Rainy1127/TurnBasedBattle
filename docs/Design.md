@@ -132,3 +132,4 @@ Known consequences:
 - [x] Do armor and magic resistance affect burn damage
 - [x] How many abilities a fighter can use per turn and when the turn ends
 - [ ] How to test the queue if the order is random for equal initiative
+- [ ] Stun can be reapplied every turn, so the target may never get enough action points for an expensive ability (stun-lock).
