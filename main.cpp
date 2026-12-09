@@ -12,20 +12,6 @@ enum class EffectType {
 	none
 };
 
-struct Fighter {
-	std::string name{};
-	int health{};
-	int armor{};
-	int magicResistance{};
-	int maxAP{};
-	int currentAP{};
-	int initiative{};
-	int burnLeft{};
-	int burnPower{};
-	int stunLeft{};
-	int stunPower{};
-};
-
 struct Ability
 {
 	std::string name{};
@@ -38,6 +24,22 @@ struct Ability
 
 };
 
+struct Fighter {
+	std::string name{};
+	int health{};
+	int armor{};
+	int magicResistance{};
+	int maxAP{};
+	int currentAP{};
+	int initiative{};
+	int burnLeft{};
+	int burnPower{};
+	int stunLeft{};
+	int stunPower{};
+	Ability firstAbility{};
+	Ability secondAbility{};
+};
+
 Fighter g_Hero{};
 Fighter g_Zombie{};
 
@@ -45,19 +47,20 @@ Ability g_HandStrike{};
 Ability g_FireBall{};
 Ability g_StunningBlow{};
 
-void InitFighters();
 void InitAbilities();
+void InitFighters();
 int CalculateDamage(int damage, DamageType damageType, const Fighter& target);
 void PrintHealth(const Fighter& fighter);
 void PrintResistances(const Fighter& fighter);
 void Attack(Fighter& attacker, Fighter& target, const Ability& ability);
-void Turn(Fighter& fighter, Fighter& target, const Ability& ability);
+void Turn(Fighter& fighter, Fighter& target);
+Ability ChooseAbility(const Fighter& fighter, const Fighter& target);
 
 int main()
 {
-	InitFighters();
 	InitAbilities();
-
+	InitFighters();
+	
 	int round{ 0 };
 
 	std::cout << "Turn Based Battle.\n\n";
@@ -74,13 +77,13 @@ int main()
 		PrintHealth(g_Zombie);
 		if (isHerosTurnFirst)
 		{
-			Turn(g_Hero, g_Zombie, g_FireBall);
-			Turn(g_Zombie, g_Hero, g_HandStrike);
+			Turn(g_Hero, g_Zombie);
+			Turn(g_Zombie, g_Hero);
 		}
 		else 
 		{
-			Turn(g_Zombie, g_Hero, g_HandStrike);
-			Turn(g_Hero, g_Zombie, g_FireBall);
+			Turn(g_Zombie, g_Hero);
+			Turn(g_Hero, g_Zombie);
 		}
 	}
 
@@ -95,24 +98,6 @@ int main()
 
 	
 	return 0;
-}
-
-void InitFighters() {
-	// Hero
-	g_Hero.name = "Hero";
-	g_Hero.health = 10;
-	g_Hero.armor = 5;
-	g_Hero.magicResistance = 0;
-	g_Hero.maxAP = 5;
-	g_Hero.initiative = 5;
-
-	// Zombie
-	g_Zombie.name = "Zombie";
-	g_Zombie.health = 10;
-	g_Zombie.armor = 0;
-	g_Zombie.magicResistance = 40;
-	g_Zombie.maxAP = 5;
-	g_Zombie.initiative = 3;
 }
 
 void InitAbilities() {
@@ -142,6 +127,28 @@ void InitAbilities() {
 	g_StunningBlow.costInActions = 3;
 	g_StunningBlow.damageType = DamageType::physic;
 	g_StunningBlow.effectType = EffectType::stun;
+}
+
+void InitFighters() {
+	// Hero
+	g_Hero.name = "Hero";
+	g_Hero.health = 10;
+	g_Hero.armor = 5;
+	g_Hero.magicResistance = 0;
+	g_Hero.maxAP = 5;
+	g_Hero.initiative = 5;
+	g_Hero.firstAbility = g_FireBall;
+	g_Hero.secondAbility = g_HandStrike;
+
+	// Zombie
+	g_Zombie.name = "Zombie";
+	g_Zombie.health = 10;
+	g_Zombie.armor = 0;
+	g_Zombie.magicResistance = 40;
+	g_Zombie.maxAP = 5;
+	g_Zombie.initiative = 3;
+	g_Zombie.firstAbility = g_HandStrike;
+	g_Zombie.secondAbility = g_StunningBlow;
 }
 
 int CalculateDamage(int damage, DamageType damageType, const Fighter& target) {
@@ -188,7 +195,10 @@ void Attack(Fighter& attacker, Fighter& target, const Ability& ability) {
 	}
 }
 
-void Turn(Fighter& fighter, Fighter& target, const Ability& ability) {
+void Turn(Fighter& fighter, Fighter& target) {
+	Ability firstAbility{ fighter.firstAbility };
+	Ability secondAbility{ fighter.secondAbility };
+
 	if (fighter.health > 0)
 	{
 		fighter.currentAP = fighter.maxAP;
@@ -210,8 +220,11 @@ void Turn(Fighter& fighter, Fighter& target, const Ability& ability) {
 			std::cout << "Remaining number of stun turns: " << fighter.stunLeft << '\n';
 		}
 
-		while (fighter.currentAP >= ability.costInActions && target.health > 0 && fighter.health > 0)
+		while ((fighter.currentAP >= firstAbility.costInActions 
+			|| fighter.currentAP >= secondAbility.costInActions) && target.health > 0 
+			&& fighter.health > 0)
 		{
+			Ability ability{ ChooseAbility(fighter, target) };
 			Attack(fighter, target, ability);
 			fighter.currentAP -= ability.costInActions;
 		}
@@ -220,4 +233,46 @@ void Turn(Fighter& fighter, Fighter& target, const Ability& ability) {
 			std::cout << target.name << "'s health now: " << target.health << '\n';
 		}
 	}
+}
+
+Ability ChooseAbility(const Fighter& fighter, const Fighter& target) {
+	Ability firstAbility{ fighter.firstAbility };
+	Ability secondAbility{ fighter.secondAbility };
+	bool firstHasAP{fighter.currentAP >= firstAbility.costInActions };
+	bool firstHasEffect{ firstAbility.effectType != EffectType::none };
+	bool secondHasAP{ fighter.currentAP >= secondAbility.costInActions };
+	bool secondHasEffect{ secondAbility.effectType != EffectType::none };
+	int firstAbilityDamageToTarget{ CalculateDamage(firstAbility.damage, firstAbility.damageType, target) };
+	int secondAbilityDamageToTarget{ CalculateDamage(secondAbility.damage, secondAbility.damageType, target) };
+
+	if (firstHasAP && !secondHasAP)
+	{
+		return firstAbility;
+	}
+	if (secondHasAP && !firstHasAP)
+	{
+		return secondAbility;
+	}
+	if (firstAbilityDamageToTarget > secondAbilityDamageToTarget)
+	{
+		return firstAbility;
+	}
+	if (secondAbilityDamageToTarget > firstAbilityDamageToTarget)
+	{
+		return secondAbility;
+	}
+	if (firstHasEffect && !secondHasEffect)
+	{
+		return firstAbility;
+	}
+	if (secondHasEffect && !firstHasEffect)
+	{
+		return secondAbility;
+	}
+	if (secondAbility.costInActions < firstAbility.costInActions)
+	{
+		return secondAbility;
+	}
+	
+	return firstAbility;
 }
