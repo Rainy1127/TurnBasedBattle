@@ -40,15 +40,9 @@ struct Fighter {
 	Ability secondAbility{};
 };
 
-Fighter g_Hero{};
-Fighter g_Zombie{};
-
-Ability g_HandStrike{};
-Ability g_FireBall{};
-Ability g_StunningBlow{};
-
-void InitAbilities();
-void InitFighters();
+void InitAbilities(Ability& handStrike, Ability& fireBall, Ability& stunningBlow);
+void InitFighters(Fighter& hero, Fighter& zombie,
+	const Ability& handStrike, const Ability& fireBall, const Ability& stunningBlow);
 int CalculateDamage(int damage, DamageType damageType, const Fighter& target);
 void PrintHealth(const Fighter& fighter);
 void PrintResistances(const Fighter& fighter);
@@ -58,97 +52,104 @@ Ability ChooseAbility(const Fighter& fighter, const Fighter& target);
 
 int main()
 {
-	InitAbilities();
-	InitFighters();
+	Fighter hero{};
+	Fighter zombie{};
+	Ability handStrike{};
+	Ability fireBall{};
+	Ability stunningBlow{};
+
+	InitAbilities(handStrike, fireBall, stunningBlow);
+	InitFighters(hero, zombie, handStrike, fireBall, stunningBlow);
 	
 	int round{ 0 };
 
 	std::cout << "Turn Based Battle.\n\n";
-	PrintHealth(g_Hero);
-	PrintResistances(g_Hero);
-	PrintHealth(g_Zombie);
-	PrintResistances(g_Zombie);
-	bool isHerosTurnFirst{ g_Hero.initiative >= g_Zombie.initiative };
+	PrintHealth(hero);
+	PrintResistances(hero);
+	PrintHealth(zombie);
+	PrintResistances(zombie);
+	bool isHerosTurnFirst{ hero.initiative >= zombie.initiative };
 
-	while (g_Zombie.health > 0 && g_Hero.health > 0)	
+	while (zombie.health > 0 && hero.health > 0)
 	{
 		round++;
 		std::cout << "Round nr. " << round << '\n';
-		PrintHealth(g_Zombie);
+		PrintHealth(zombie);
 		if (isHerosTurnFirst)
 		{
-			Turn(g_Hero, g_Zombie);
-			Turn(g_Zombie, g_Hero);
+			Turn(hero, zombie);
+			Turn(zombie, hero);
 		}
 		else 
 		{
-			Turn(g_Zombie, g_Hero);
-			Turn(g_Hero, g_Zombie);
+			Turn(zombie, hero);
+			Turn(hero, zombie);
 		}
 	}
 
-	if (g_Zombie.health <= 0)
+	if (zombie.health <= 0)
 	{
-		std::cout << g_Hero.name << " wins!\n";
+		std::cout << hero.name << " wins!\n";
 	}
-	else if (g_Hero.health <= 0)
+	else if (hero.health <= 0)
 	{
-		std::cout << g_Hero.name << " loses.\n";
+		std::cout << hero.name << " loses.\n";
 	}
 
 	
 	return 0;
 }
 
-void InitAbilities() {
+void InitAbilities(Ability& handStrike, Ability& fireBall, Ability& stunningBlow) {
 	// Hand strike
-	g_HandStrike.name = "Hand Strike";
-	g_HandStrike.damage = 2;
-	g_HandStrike.power = 0;
-	g_HandStrike.turns = 0;
-	g_HandStrike.costInActions = 2;
-	g_HandStrike.damageType = DamageType::physic;
-	g_HandStrike.effectType = EffectType::none;
+	handStrike.name = "Hand Strike";
+	handStrike.damage = 2;
+	handStrike.power = 0;
+	handStrike.turns = 0;
+	handStrike.costInActions = 2;
+	handStrike.damageType = DamageType::physic;
+	handStrike.effectType = EffectType::none;
 
 	// Fire ball
-	g_FireBall.name = "Fire Ball";
-	g_FireBall.damage = 5;
-	g_FireBall.turns = 2;
-	g_FireBall.power = 2;
-	g_FireBall.costInActions = 4;
-	g_FireBall.damageType = DamageType::magic;
-	g_FireBall.effectType = EffectType::burn;
+	fireBall.name = "Fire Ball";
+	fireBall.damage = 5;
+	fireBall.turns = 2;
+	fireBall.power = 2;
+	fireBall.costInActions = 4;
+	fireBall.damageType = DamageType::magic;
+	fireBall.effectType = EffectType::burn;
 
 	// Stunning blow
-	g_StunningBlow.name = "Stunning Blow";
-	g_StunningBlow.damage = 2;
-	g_StunningBlow.turns = 2;
-	g_StunningBlow.power = 2;
-	g_StunningBlow.costInActions = 3;
-	g_StunningBlow.damageType = DamageType::physic;
-	g_StunningBlow.effectType = EffectType::stun;
+	stunningBlow.name = "Stunning Blow";
+	stunningBlow.damage = 2;
+	stunningBlow.turns = 2;
+	stunningBlow.power = 2;
+	stunningBlow.costInActions = 3;
+	stunningBlow.damageType = DamageType::physic;
+	stunningBlow.effectType = EffectType::stun;
 }
 
-void InitFighters() {
+void InitFighters(Fighter& hero, Fighter& zombie,
+	const Ability& handStrike, const Ability& fireBall, const Ability& stunningBlow) {
 	// Hero
-	g_Hero.name = "Hero";
-	g_Hero.health = 10;
-	g_Hero.armor = 5;
-	g_Hero.magicResistance = 0;
-	g_Hero.maxAP = 5;
-	g_Hero.initiative = 5;
-	g_Hero.firstAbility = g_FireBall;
-	g_Hero.secondAbility = g_HandStrike;
+	hero.name = "Hero";
+	hero.health = 10;
+	hero.armor = 5;
+	hero.magicResistance = 0;
+	hero.maxAP = 5;
+	hero.initiative = 5;
+	hero.firstAbility = fireBall;
+	hero.secondAbility = handStrike;
 
 	// Zombie
-	g_Zombie.name = "Zombie";
-	g_Zombie.health = 10;
-	g_Zombie.armor = 0;
-	g_Zombie.magicResistance = 40;
-	g_Zombie.maxAP = 5;
-	g_Zombie.initiative = 3;
-	g_Zombie.firstAbility = g_HandStrike;
-	g_Zombie.secondAbility = g_StunningBlow;
+	zombie.name = "Zombie";
+	zombie.health = 10;
+	zombie.armor = 0;
+	zombie.magicResistance = 40;
+	zombie.maxAP = 5;
+	zombie.initiative = 3;
+	zombie.firstAbility = handStrike;
+	zombie.secondAbility = stunningBlow;
 }
 
 int CalculateDamage(int damage, DamageType damageType, const Fighter& target) {
