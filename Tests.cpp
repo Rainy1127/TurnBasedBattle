@@ -138,3 +138,56 @@ TEST_CASE("Equal damage and effect: picks the cheaper one") {
 	Ability chosen{ ChooseAbility(hero, target) };
 	REQUIRE(chosen.name == "Cheap");
 }
+
+TEST_CASE("Fire Ball deals damage and sets the target on fire") {
+	Ability fireBall{};
+	Fighter target{};
+	Fighter attacker{};
+
+	target.health = 10;
+	target.magicResistance = 40;
+	fireBall.damage = 5;
+	fireBall.damageType = DamageType::magic;
+	fireBall.power = 2;
+	fireBall.turns = 2;
+	fireBall.effectType = EffectType::burn;
+	Attack(attacker, target, fireBall);
+	REQUIRE(target.health == 7);
+	REQUIRE(target.burnLeft == 2);
+	REQUIRE(target.burnPower == 2);
+}
+
+TEST_CASE("Re-applying replaces the effect") {
+	Ability fireBall{};
+	Fighter target{};
+	Fighter attacker{};
+
+	target.health = 10;
+	target.magicResistance = 40;
+	fireBall.damage = 5;
+	fireBall.damageType = DamageType::magic;
+	fireBall.power = 2;
+	fireBall.turns = 2;
+	fireBall.effectType = EffectType::burn;
+	Attack(attacker, target, fireBall);
+	target.burnLeft = 1;
+	Attack(attacker, target, fireBall);
+	REQUIRE(target.burnLeft == fireBall.turns);
+}
+
+TEST_CASE("An ability with no effect applies nothing") {
+	Ability plainStrike{};
+	Fighter target{};
+	Fighter attacker{};
+
+	target.health = 10;
+	target.magicResistance = 40;
+	plainStrike.damage = 5;
+	plainStrike.damageType = DamageType::magic;
+	plainStrike.power = 2;
+	plainStrike.turns = 2;
+	plainStrike.effectType = EffectType::none;
+	Attack(attacker, target, plainStrike);
+	REQUIRE(target.burnLeft == 0);
+	REQUIRE(target.stunLeft == 0);
+}
