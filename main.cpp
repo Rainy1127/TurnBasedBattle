@@ -1,8 +1,9 @@
-﻿#include "Battle.cpp"
+﻿#include "Battle.h"
 #include <iostream>
 
 int main()
 {
+
 	Fighter hero{};
 	Fighter zombie{};
 	Ability handStrike{};
