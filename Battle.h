@@ -8,9 +8,9 @@ enum class DamageType {
 };
 
 enum class EffectType {
+	none,
 	burn,
-	stun,
-	none
+	stun
 };
 
 struct Ability
@@ -43,7 +43,7 @@ struct Fighter {
 
 void InitAbilities(Ability& handStrike, Ability& fireBall, Ability& stunningBlow);
 void InitFighters(Fighter& hero, Fighter& zombie,
-	const Ability& handStrike, const Ability& fireBall, const Ability& stunningBlow);
+const Ability& handStrike, const Ability& fireBall, const Ability& stunningBlow);
 int CalculateDamage(int damage, DamageType damageType, const Fighter& target);
 void PrintHealth(const Fighter& fighter);
 void PrintResistances(const Fighter& fighter);
