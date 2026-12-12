@@ -1,21 +1,30 @@
 # Turn Based Battle
 
-This is a personal C++ project that represents a battle system of a turn-based RPG. 
+A personal C++ project: the battle system of a turn-based RPG, running in the console.
 
-## Goals
+## Features
 
 - Turn order based on initiative.
-- Action Points.
-- Abilities loaded from JSON, not written in code.
-- Minimum 2 status effects (planned: burning and stun).
-- Basic enemy AI: decisions based on rules, not random.
-- Unit tests.
-- Memory checks with a sanitizer or Valgrind, no leaks.
+- Action points: a fighter keeps using abilities while they have enough points.
+- Abilities are loaded from `data/abilities.json`, not written in code.
+- Two status effects: burn (damage at the start of each turn) and stun (fewer action points).
+- Enemy AI chooses abilities by rules (damage after defense, then effect, then cost), not randomly.
+- Unit tests with Catch2.
+- Memory checks with AddressSanitizer.
+
+## Design
+
+All battle rules and the reasons behind them are in the [design document](docs/Design.md).
+
+## How to build
+
+Requirements: Windows and Visual Studio with "Desktop development with C++", "C++ CMake tools for Windows" and "MSVC AddressSanitizer".
+
+1. Open the folder in Visual Studio (File → Open → Folder).
+2. Select the `x64 Debug` preset.
+3. Build → Build All. The first build downloads Catch2 and nlohmann/json.
+4. Run `TurnBasedBattle.exe` for the battle, or `Tests.exe` for the unit tests.
 
 ## Status
 
-The repository and CMake template are ready. The program builds and prints a line to the console.
-
-The battle design document is ready. See the [design file](docs/Design.md) for details.
-
-The battle system is planned for January - February 2027. In the meantime, I'm preparing for it while learning C++.
+All planned features are done. Open design questions are listed at the end of the design document.
