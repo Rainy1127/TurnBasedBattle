@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Fire Ball",
+    "damage": 5,
+    "type": "magical",
+    "cost": 4,
+    "effect": "burn",
+    "turns": 2,
+    "power": 2
+  },
+  {
+    "name": "Hand Strike",
+    "damage": 2,
+    "type": "physical",
+    "cost": 2,
+    "effect": "none",
+    "turns": 0,
+    "power": 0
+  },
+  {
+    "name": "Stunning Blow",
+    "damage": 2,
+    "type": "physical",
+    "cost": 3,
+    "effect": "stun",
+    "turns": 2,
+    "power": 2
+  }
+]

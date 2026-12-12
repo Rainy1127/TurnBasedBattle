@@ -50,3 +50,5 @@ void PrintResistances(const Fighter& fighter);
 void Attack(Fighter& attacker, Fighter& target, const Ability& ability);
 void Turn(Fighter& fighter, Fighter& target);
 Ability ChooseAbility(const Fighter& fighter, const Fighter& target);
+DamageType ReturnDamageType(const std::string& damageType);
+EffectType ReturnEffectType(const std::string& effectType);

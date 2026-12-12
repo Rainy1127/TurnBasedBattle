@@ -1,33 +1,47 @@
 #include <iostream>
 #include "Battle.h"
+#include <fstream>
+#include <nlohmann/json.hpp>
+
+void FillAbility(Ability& ability, const nlohmann::json& item) {
+	ability.name = item["name"].get<std::string>();
+	ability.damage = item["damage"].get<int>();
+	ability.power = item["power"].get<int>();
+	ability.turns = item["turns"].get<int>();
+	ability.costInActions = item["cost"].get<int>();
+	ability.effectType = ReturnEffectType(item["effect"].get<std::string>());
+	ability.damageType = ReturnDamageType(item["type"].get<std::string>());
+}
 
 void InitAbilities(Ability& handStrike, Ability& fireBall, Ability& stunningBlow) {
-	// Hand strike
-	handStrike.name = "Hand Strike";
-	handStrike.damage = 2;
-	handStrike.power = 0;
-	handStrike.turns = 0;
-	handStrike.costInActions = 2;
-	handStrike.damageType = DamageType::physic;
-	handStrike.effectType = EffectType::none;
+	std::ifstream file{ "data/abilities.json" };
 
-	// Fire ball
-	fireBall.name = "Fire Ball";
-	fireBall.damage = 5;
-	fireBall.turns = 2;
-	fireBall.power = 2;
-	fireBall.costInActions = 4;
-	fireBall.damageType = DamageType::magic;
-	fireBall.effectType = EffectType::burn;
+	if (!file)
+	{
+		std::cout << "Could not open data/abilities.json\n";
+		return;
+	}
 
-	// Stunning blow
-	stunningBlow.name = "Stunning Blow";
-	stunningBlow.damage = 2;
-	stunningBlow.turns = 2;
-	stunningBlow.power = 2;
-	stunningBlow.costInActions = 3;
-	stunningBlow.damageType = DamageType::physic;
-	stunningBlow.effectType = EffectType::stun;
+	nlohmann::json data = nlohmann::json::parse(file);
+
+	for (const auto& item : data)
+	{
+		std::string name{ item["name"].get<std::string>() };
+		if (name == "Hand Strike")
+		{
+			FillAbility(handStrike, item);
+		}
+		if (name == "Fire Ball")
+		{
+			FillAbility(fireBall, item);
+		}
+		if (name == "Stunning Blow")
+		{
+			FillAbility(stunningBlow, item);
+		}
+		
+	}
+
 }
 
 void InitFighters(Fighter& hero, Fighter& zombie,
@@ -177,4 +191,28 @@ Ability ChooseAbility(const Fighter& fighter, const Fighter& target) {
 	}
 
 	return firstAbility;
+}
+
+DamageType ReturnDamageType(const std::string& damageType) {
+	if (damageType == "physical")
+	{
+		return DamageType::physic;
+	}
+	else {
+		return DamageType::magic;
+	}
+}
+
+EffectType ReturnEffectType(const std::string& effectType) {
+	if (effectType == "burn")
+	{
+		return EffectType::burn;
+	}
+	else if (effectType == "stun")
+	{
+		return EffectType::stun;
+	}
+	else {
+		return EffectType::none;
+	}
 }
