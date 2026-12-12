@@ -107,6 +107,9 @@ Reason: each of these pulls in a separate system, and the project has only 4-8 w
 ]
 ```
 
+The abilities are loaded at startup from `data/abilities.json`. Each ability is matched 
+by its `name`, so the order in the file does not matter.
+
 ## 6. Enemy AI
 
 - Target: the hero (for now there is only one fighter on the player's side).
@@ -133,3 +136,5 @@ Known consequences:
 - [x] How many abilities a fighter can use per turn and when the turn ends
 - [ ] How to test the queue if the order is random for equal initiative
 - [ ] Stun can be reapplied every turn, so the target may never get enough action points for an expensive ability (stun-lock).
+- [ ] Unknown values in abilities.json (for example a typo in "type") are silently turned into a default. Decide: use a safe default, print a warning, or stop loading.
+- [ ] If abilities.json has a syntax error, parsing stops the program. Decide how to handle a broken file.
